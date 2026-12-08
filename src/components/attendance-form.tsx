@@ -211,11 +211,19 @@ export function AttendanceForm() {
           className="w-full px-4 py-3 rounded-lg border border-[var(--ash)] bg-[var(--slate)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--electric)] focus:border-transparent"
         >
           <option value="">Selecione uma data</option>
-          {meetings.map((meeting) => (
-            <option key={meeting.id} value={meeting.id}>
-              {formatDate(meeting.meeting_date)}
-            </option>
-          ))}
+          {Array.from(new Set(meetings.map((m) => m.meeting_date.slice(0, 4)))).map(
+            (year) => (
+              <optgroup key={year} label={year}>
+                {meetings
+                  .filter((m) => m.meeting_date.startsWith(year))
+                  .map((meeting) => (
+                    <option key={meeting.id} value={meeting.id}>
+                      {formatDate(meeting.meeting_date)}
+                    </option>
+                  ))}
+              </optgroup>
+            )
+          )}
         </select>
       </div>
 

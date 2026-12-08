@@ -5,13 +5,15 @@ function getToday() {
   return new Date().toISOString().split("T")[0];
 }
 
-export async function getRanking(): Promise<MemberWithRank[]> {
+export async function getRanking(year: number): Promise<MemberWithRank[]> {
   const { rows } = await query<MemberWithRank>(
     `
       WITH total_meetings AS (
         SELECT COUNT(*)::int AS total
         FROM meetings
         WHERE meeting_date <= $1
+          AND meeting_date >= make_date($2, 1, 1)
+          AND meeting_date < make_date($2 + 1, 1, 1)
       ),
       member_stats AS (
         SELECT
@@ -25,6 +27,8 @@ export async function getRanking(): Promise<MemberWithRank[]> {
         LEFT JOIN meetings
           ON meetings.id = attendance.meeting_id
           AND meetings.meeting_date <= $1
+          AND meetings.meeting_date >= make_date($2, 1, 1)
+          AND meetings.meeting_date < make_date($2 + 1, 1, 1)
         GROUP BY members.id, members.name, members.created_at
       )
       SELECT
@@ -44,7 +48,7 @@ export async function getRanking(): Promise<MemberWithRank[]> {
       CROSS JOIN total_meetings
       ORDER BY member_stats.attendance_count DESC, member_stats.name ASC
     `,
-    [getToday()]
+    [getToday(), year]
   );
 
   return rows;
