@@ -1,6 +1,7 @@
 "use client";
 
 import type { MemberWithRank } from "@/lib/types";
+import { getInitials } from "@/lib/calendar";
 
 type Props = {
   ranking: MemberWithRank[];
@@ -36,12 +37,6 @@ function getRankStyle(rank: number) {
   }
 }
 
-function getInitials(name: string): string {
-  const parts = name.split(" ");
-  if (parts.length === 1) return parts[0].charAt(0);
-  return parts[0].charAt(0) + parts[parts.length - 1].charAt(0);
-}
-
 export function RankingList({ ranking, totalMeetings }: Props) {
   return (
     <div className="space-y-3">
@@ -50,17 +45,17 @@ export function RankingList({ ranking, totalMeetings }: Props) {
         return (
           <div
             key={member.id}
-            className={`flex items-center gap-4 p-4 rounded-xl border ${style.border} ${style.bg} transition-all duration-150 hover:scale-[1.01]`}
+            className={`flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border ${style.border} ${style.bg} transition-all duration-150 hover:scale-[1.01]`}
           >
             {/* Rank Badge */}
             <div
-              className={`w-9 h-9 rounded-full ${style.badge} flex items-center justify-center font-bold text-sm shadow-sm`}
+              className={`w-9 h-9 shrink-0 rounded-full ${style.badge} flex items-center justify-center font-bold text-sm shadow-sm`}
             >
               {member.rank}º
             </div>
 
             {/* Avatar */}
-            <div className="w-10 h-10 rounded-full bg-[var(--electric)] text-white flex items-center justify-center font-medium text-sm">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-[var(--electric)] text-white flex items-center justify-center font-medium text-sm">
               {getInitials(member.name)}
             </div>
 
@@ -74,6 +69,11 @@ export function RankingList({ ranking, totalMeetings }: Props) {
                 {totalMeetings !== 1 ? "s" : ""}
               </p>
             </div>
+
+            {/* Percentual (celular) */}
+            <span className="sm:hidden text-sm font-semibold tabular-nums text-[var(--text-secondary)]">
+              {member.percentage}%
+            </span>
 
             {/* Progress Bar */}
             <div className="hidden sm:flex items-center gap-2 w-32">
